@@ -1,0 +1,112 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  --bg: #f6f5f2;
+  --surface: #ffffff;
+  --surface-subtle: #efede8;
+  --ink: #18181b;
+  --muted: #5c5a55;
+  --line: #e2dfd8;
+  --line-strong: #c9c5bc;
+  --accent: #18181b;
+  --accent-hover: #2c2c31;
+  --accent-ink: #ffffff;
+  --danger: #b42318;
+  --danger-tint: rgba(180, 35, 24, 0.12);
+  --highlight: #fef08a;
+  --highlight-ink: #18181b;
+  --toast-bg: #18181b;
+  --toast-ink: #f6f5f2;
+}
+
+.dark {
+  --bg: #111113;
+  --surface: #18181b;
+  --surface-subtle: #202024;
+  --ink: #f2f1ed;
+  --muted: #a19f99;
+  --line: #2a2a30;
+  --line-strong: #3f3f46;
+  --accent: #f2f1ed;
+  --accent-hover: #dedcd6;
+  --accent-ink: #111113;
+  --danger: #f07b72;
+  --danger-tint: rgba(240, 123, 114, 0.18);
+  --highlight: #facc15;
+  --highlight-ink: #111113;
+  --toast-bg: #f2f1ed;
+  --toast-ink: #111113;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    background-color: var(--bg);
+    color: var(--ink);
+  }
+
+  body {
+    margin: 0;
+    font-family: "DM Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+    background-color: var(--bg);
+    color: var(--ink);
+    min-height: 100vh;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  .dark body {
+    letter-spacing: 0.006em;
+  }
+
+  h1,
+  h2,
+  .font-display {
+    font-family: "Fraunces", Georgia, "Times New Roman", serif;
+    font-optical-sizing: auto;
+  }
+
+  .font-mono-num {
+    font-family: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+.mark-fuzzy {
+  background-color: var(--highlight);
+  color: var(--highlight-ink);
+  border-radius: 2px;
+  padding: 0 3px;
+  font-weight: 600;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+}
+
+@keyframes tick-draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+.toast-tick-path {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+}
+
+.toast-visible .toast-tick-path {
+  animation: tick-draw 0.36s 0.06s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .clarity-fill {
+    transition: none !important;
+  }
+  .toast-tick-path {
+    stroke-dashoffset: 0 !important;
+    animation: none !important;
+  }
+  html {
+    scroll-behavior: auto;
+  }
+}

@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>BriefReady</title>
+<meta name="claude:search" content="BriefReady turns a vague client project request into a draft brief. Paste a request and get confirmed requirements, unclear wording, missing decisions, a deliverables checklist and client questions. Everything is editable and can be copied. Looks like a clean single-page writing tool.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#f7f6f3;--card:#fff;--ink:#1d1d1b;--mute:#6b6a66;--line:#dcdad3;--acc:#2f5d50;--accink:#fff;--warn:#fff4e0;--box-sizing:border-box;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#161715;--card:#1f201e;--ink:#ecebe6;--mute:#9a998f;--line:#35362f;--acc:#7fc4ae;--accink:#10201a;--warn:#2b2416}}
+:root[data-theme="dark"]{--bg:#161715;--card:#1f201e;--ink:#ecebe6;--mute:#9a998f;--line:#35362f;--acc:#7fc4ae;--accink:#10201a;--warn:#2b2416}
+*{box-sizing:border-box}
+html{color-scheme:light dark;scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:860px;margin:0 auto;padding:24px 16px 64px}
+h1{margin:0;font-size:28px}
+.sub{color:var(--mute);margin:4px 0 20px}
+textarea{width:100%;font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 12px;resize:vertical}
+textarea:focus{outline:2px solid var(--acc)}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+button{font:inherit;cursor:pointer;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:9px 16px}
+button.p{background:var(--acc);color:var(--accink);border-color:var(--acc);font-weight:600}
+.sec{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;margin:14px 0}
+.sec h2{margin:0 0 2px;font-size:17px}
+.sec p{margin:0 0 8px;color:var(--mute);font-size:14px}
+#out{display:none}
+.bar{position:sticky;top:env(safe-area-inset-top,0px);background:var(--bg);padding:8px 0;z-index:2}
+#st{color:var(--mute);align-self:center;font-size:14px}
+</style>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;800&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#fbf7f0;--card:#fff;--ink:#26244a;--mute:#6a688a;--line:#e3dcf5;--acc:#5b4bdb;--accink:#fff;--teal:#0b8a82;--tealink:#fff;--coral:#e04a35;--coralink:#fff;--blob:#ffe7a8}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#15132b;--card:#201d3d;--ink:#f1eeff;--mute:#a9a6d1;--line:#37336a;--acc:#8f84ff;--accink:#15132b;--teal:#4fd6c9;--tealink:#0d2b27;--coral:#ff8d7a;--coralink:#35100a;--blob:#3a2f6b}}
+:root[data-theme="dark"]{--bg:#15132b;--card:#201d3d;--ink:#f1eeff;--mute:#a9a6d1;--line:#37336a;--acc:#8f84ff;--accink:#15132b;--teal:#4fd6c9;--tealink:#0d2b27;--coral:#ff8d7a;--coralink:#35100a;--blob:#3a2f6b}
+body{font-family:"DM Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:radial-gradient(640px 320px at 95% -5%,var(--blob),transparent 70%),var(--bg)}
+h1,.sec h2{font-family:"Bricolage Grotesque","DM Sans",system-ui,sans-serif}
+h1{font-size:clamp(36px,8vw,54px);font-weight:800;letter-spacing:-.02em;line-height:1.05}
+h1 span{color:var(--coral)}
+.sub{font-size:18px;min-height:56px;margin:8px 0 18px}
+textarea{border:2px solid var(--line);border-radius:14px}
+button{border:none;font-weight:700;border-radius:12px;box-shadow:0 3px 0 rgba(0,0,0,.2);transition:transform .12s,box-shadow .12s;background:var(--card);color:var(--ink);border:2px solid var(--line)}
+button:hover{transform:translateY(-1px)}
+button:active{transform:translateY(2px);box-shadow:none}
+button.p{background:var(--acc);color:var(--accink);border-color:var(--acc)}
+#smp{background:var(--teal);color:var(--tealink);border-color:var(--teal)}
+.clr{background:var(--coral);color:var(--coralink);border-color:var(--coral);position:relative;overflow:hidden;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:manipulation;min-width:150px}
+.clr .fill{position:absolute;left:0;top:0;bottom:0;width:0;background:rgba(0,0,0,.28)}
+.clr .lbl{position:relative}
+#toast{position:fixed;left:50%;bottom:calc(28px + env(safe-area-inset-bottom,0px));transform:translate(-50%,24px) scale(.9);opacity:0;pointer-events:none;display:flex;align-items:center;gap:10px;background:var(--teal);color:var(--tealink);padding:12px 22px;border-radius:999px;font-weight:700;box-shadow:0 8px 24px rgba(0,0,0,.25);transition:opacity .25s,transform .25s;z-index:20}
+#toast.show{opacity:1;transform:translate(-50%,0) scale(1)}
+#toast path{stroke-dasharray:1;stroke-dashoffset:1}
+#toast.show path{animation:tick .45s .1s ease forwards}
+@keyframes tick{to{stroke-dashoffset:0}}
+.sec{position:relative}
+.sec h2{padding-right:52px}
+.cb{position:absolute;top:12px;right:12px;padding:7px 9px;line-height:0;box-shadow:none}
+.cb:hover{background:var(--acc);color:var(--accink);border-color:var(--acc)}
+.sl{color:var(--mute);font-size:14px;font-weight:700;margin:12px 0 6px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{padding:6px 14px;font-size:14px;border-radius:999px;box-shadow:none}
+.chip.on{background:var(--acc);color:var(--accink);border-color:var(--acc)}
+#secs textarea{min-height:96px;line-height:1.5}
+.mt{font-size:13px;color:var(--mute);font-weight:700;text-transform:uppercase;letter-spacing:.06em}
+.ms{font-size:22px;font-family:"Bricolage Grotesque","DM Sans",system-ui,sans-serif;font-weight:800;margin:2px 0 10px}
+.bar2{height:12px;border-radius:99px;background:var(--line);overflow:hidden}
+.bar2 i{display:block;height:100%;width:0;border-radius:99px;transition:width .9s cubic-bezier(.2,.8,.2,1)}
+.xl{font-size:14px;color:var(--mute);margin:14px 0 6px}
+.xr{background:var(--bg);border:1px dashed var(--line);border-radius:10px;padding:10px 12px;line-height:1.8;white-space:pre-wrap;word-break:break-word}
+mark{background:#ffd966;color:#26244a;border-radius:5px;padding:1px 5px;font-weight:700}
+.sec{border-left:7px solid var(--c,var(--acc));border-radius:14px}
+.sec h2{font-size:19px;font-weight:800}
+#secs .sec:nth-child(1){--c:#8b7cf6}#secs .sec:nth-child(2){--c:#0fa39a}#secs .sec:nth-child(3){--c:#e04a35}#secs .sec:nth-child(4){--c:#f2a900}#secs .sec:nth-child(5){--c:#3b82f6}#secs .sec:nth-child(6){--c:#d6409f}
+</style>
+</head>
+<body>
+<main>
+<h1>Brief<span>Ready</span></h1>
+<p class="sub" id="tag"></p>
+<textarea id="inp" rows="7" placeholder="Paste the client’s request here…"></textarea>
+<div class="row"><button class="p" id="go">Create draft brief</button><button id="clr" class="clr" title="Hold for one second to clear"><span class="fill"></span><span class="lbl">Hold to clear</span></button></div>
+<div class="sl" style="margin-top:16px">Pick a sample request to try</div>
+<div id="samples"></div>
+<div id="out">
+<div class="bar row"><button class="p" id="cp">Copy brief</button><span id="st"></span></div>
+<div id="meter"></div>
+<div id="secs"></div>
+</div>
+</main>
+<div id="toast" role="status" aria-live="polite"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="currentColor" opacity=".2"/><path d="M6.5 12.5l4 4 7-8.5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" pathLength="1"/></svg><span id="tmsg">Copied!</span></div>
+<script>
+var VAGUE=["modern","nice","good","great","simple","easy","user-friendly","professional","clean","engaging","intuitive","fast","quick","soon","asap","eye-catching","attractive","robust","scalable","seamless","premium","better","beautiful","cool","minimal","sleek","flexible","smart","etc","similar to","something like","a few","lots of","some","the data","all data","everything","elegant","classy","stylish","pretty","fancy","luxurious","aesthetic","unique","creative","trendy"];
+var HEDGE=["maybe","might","possibly","not sure","or something","whatever","probably","i think","perhaps","if possible","we’ll see","tbd"];
+var NEED=[
+["Budget","(budget|cost|price|₹|\\$|rs\\.?|inr|usd|\\bfee\\b)","What is the budget or budget range for this project?"],
+["Deadline","(deadline|\\bby\\b|due|\\d+\\s*(day|week|month)|launch date|\\b(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\\b)","What is the deadline, and is there a fixed launch or event date?"],
+["Platform","(web|website|mobile|android|ios|desktop|app\\b)","Which platform(s) must it work on (web, mobile, desktop)?"],
+["Target audience","(audience|customers?|users?|visitors|students|clients|members)","Who is the target audience or primary user?"],
+["Success criteria","(goal|objective|kpi|increase|reduce|grow|convert|target|metric)","How will you measure success? What does a good result look like?"],
+["Content and assets","(content|copy|text|images?|photos?|logo|brand|videos?)","Who provides the content, logo, images and brand assets, and by when?"],
+["Existing work","(existing|current|redesign|revamp|already|from scratch|new)","Is this new work or an update of something existing? Can we see it?"],
+["Approvals","(approve|approval|sign.?off|stakeholder|review|feedback|revisions?)","Who gives final approval, and how many revision rounds are included?"],
+["Hosting and tools","(host|hosting|domain|cms|wordpress|shopify|stack|platform|integration)","Are there required tools, hosting, domain or system integrations?"]];
+var DELIV=[
+["web ?site|landing|web ?page","Sitemap and page list","Designed pages (desktop and mobile)","Live site on agreed hosting/domain"],
+["\\bapp\\b|mobile","Screen flow or prototype","Working app build","Release/store setup"],
+["logo|brand","Logo files (SVG/PNG)","Brand guidelines"],
+["video","Script and storyboard","Final video edit"],
+["report|document|pdf|proposal","Written document draft","Final document in agreed format"],
+["seo","SEO checklist and fixes"],
+["payment|checkout|shop|store|e-?commerce","Payment integration","Product/catalogue setup"],
+["login|sign ?up|account","User account and login flow"],
+["dashboard|analytics","Dashboard views and data sources"],
+["content|blog|copy","Content or copy drafts"],["poster|flyer|banner","Poster or flyer design (print and social sizes)"],["social media|instagram|\\bposts?\\b","Set of social media posts"],["registration|register","Registration page or form with a confirmation message"],["\\bbook(ing|ings)?\\b|appointment|\\bclasses\\b","Booking flow (choose a slot, confirm, reminder)"],["workout|training plan","Member view of workout plans"],["portfolio|gallery|photos?","Gallery or portfolio pages with optimised images"],["shipping|delivery","Shipping and delivery setup"],["newsletter|mailing list","Email newsletter template"],["chart|graph|visuali[sz]","Charts or visualisations of the data"],["\\bmenu\\b","Menu page the owner can update"],["contact|enquir","Contact or enquiry form"],["fees|membership|subscription","Membership or subscription handling"],["translat","Translated text in each target language","Proofread final version","Glossary of key terms"],["\\bux\\b|\\bui\\b|wireframe|prototype|figma","Wireframes of the key screens","Clickable prototype","Design handoff (Figma file and assets)"],["voice ?over|podcast|audio","Recorded and edited audio files","Script or episode outline"],["animat","Storyboard and style frames","Final animation export (MP4/GIF)"],["\\bgame\\b","Playable build for the target platform","Level and feature list"],["chatbot|automation|integration","Working bot or workflow","Test cases and setup guide"],["\\bcourse\\b|webinar|lessons?","Lesson outline","Lesson videos or slides","Quizzes or worksheets"],["presentation|pitch deck|slides","Slide deck (agreed number of slides)","Speaker notes"],["packaging|brochure|label","Print-ready artwork (PDF with bleed and colour mode)"],["analy[sz]e|analysis|machine learning|\\bmodel\\b|prediction","Cleaned dataset","Analysis report or notebook","Summary of findings and method"],["subtitles?|captions?","Subtitle files (SRT)"],["thumbnails?","Thumbnail designs"],["invitation|invite|e-?card|save the date","Invitation design (one finished layout)","Mobile-first shareable link or file (WhatsApp-friendly)","Final proof sent for approval before sharing"],["rsvp|coming|attend","RSVP form with replies collected in one place"],["invitation|invite|rsvp|save the date","Event details section (dates, times, venue)"],["music|song","Background music (licensed or provided)"],["\\bmap\\b|directions|venue","Venue map and directions link"],["hindi|tamil|telugu|bengali|marathi|gujarati|urdu|punjabi|bilingual","Text in each language, checked by a native speaker"],["online order|ordering|order and track","Ordering flow (menu, cart, confirmation)"],["track their delivery|order tracking","Order tracking view"],["google ads|\\bads\\b","Ad campaign setup and tracking"],["donat","Donation page with online payment and receipts"],["admission|fee structure","Admissions and fee information pages"],["timetable|weekly tests?","Student area (timetable, notes, tests)"],["stock|inventory|billing|\\bbills\\b","Stock and billing screens","Low-stock alerts"],["\\bcover\\b|novel","Front cover design (ebook and print sizes)"],["explainer","Script and storyboard","Voiceover recording"],["survey","Cleaned survey data","Charts of the key findings"],["market research|competitor","Competitor comparison","Research report with sources"],["scrap|collected every","Automatic collection routine with a schedule"],["google sheet","Google Sheet with agreed columns"],["\\bcsv\\b|\\bexcel\\b","Excel or CSV file in the agreed format"],["calendar|whatsapp","Calendar and WhatsApp connection, tested end to end"],["\\bdata(set)?\\b|\\bstat(s|istics)\\b|\\bscores?\\b|\\brecords\\b","Dataset file (CSV or Excel)","Data dictionary (what each column means)","List of sources used"]];
+var BUILD="web ?site|landing|\\bapp\\b|mobile|software|logo|brand|design|video|seo|marketing|e-?commerce|shop|store|dashboard|portal|platform|animation|poster|translat|copywrit|voice ?over|\\beditor\\b|\\bediting\\b|animat|\\bux\\b|\\bui\\b|illustrat|podcast|\\bgame\\b|chatbot|automation|\\bcourse\\b|webinar|presentation|pitch deck|brochure|packaging|donation|\\bpage\\b|\\bsystem\\b|\\btool\\b|\\bcover\\b|\\bexplainer\\b|social media|newsletter";
+var DATAQ="\\b(data|dataset|stats|statistics|scores?|records?|figures|rankings?)\\b";
+var DATAN=[
+["Scope","(\\b(19|20)\\d\\d\\b|\\b(men|women|season|since|between|latest|every|all editions|all years)\\b)","Which competition, editions or years do you need, and which teams or categories (for example men’s, women’s, a specific league)?"],
+["Fields needed","(goals|assists|standings|scorers|runs|wickets|scorecards?|winners?|players?|matches|venues?|fields|columns)","Which fields do you need (for example match results, player stats, venues, winners)?"],
+["Output format","(csv|excel|xlsx|json|sheet|pdf|table|chart|api)","What format do you want (CSV, Excel, JSON, charts)?"],
+["Source and licence","(source|official|licen[cs]e|scrape|api)","Is there a required or preferred source, and may it be used for your purpose?"],
+["Purpose","(analysis|project|report|research|study|dashboard|model|predict|visuali[sz]e|used)","What will the data be used for? This decides how detailed it must be."]];
+var GENN=[
+["Goal","(goal|purpose|so that|in order to|because|help)","What is the goal? What do you want to be able to do once this is delivered?"],
+["Deliverable format","(csv|excel|pdf|doc|document|report|slides?|ppt|list|table|summary|file|chart)","In what form do you want the result (document, spreadsheet, slides, list)?"],
+["Audience","(audience|students|clients|team|manager|customers?)","Who will use or read the result?"]];
+var EVN=[["Event date and time","(\\b(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\\b|\\d{1,2}[/.-]\\d{1,2}|\\bdate\\b|\\b(mon|tues|wednes|thurs|fri|satur|sun)day\\b)","What are the date and time of each event (for example ceremony and reception)?"],["Venue and location","(venue|location|hall|hotel|resort|garden|temple|church|address|\\bmap\\b|\\bcity\\b)","Where is it happening? Should the invitation include a map or directions?"],["Guests and RSVP","(rsvp|guests?|confirm|attend|head ?count|reply|coming)","Do guests need to RSVP online, and roughly how many are invited?"],["Language","(english|hindi|tamil|telugu|bengali|marathi|gujarati|urdu|punjabi|language|bilingual)","Which language(s) should the invitation be in?"],["Style and theme","(theme|traditional|royal|floral|minimal|colou?rs?|style|pastel|rustic)","What style or colours do you imagine? One example you like helps."]];
+function needsFor(t){
+ var isB=new RegExp(BUILD,"i").test(t),isD=new RegExp(DATAQ,"i").test(t),out=[];
+ if(isD)out=out.concat(DATAN);
+ if(isB)out=out.concat(NEED);
+ var isE=/\b(wedding|invitation|invite|rsvp|e-?card|engagement|birthday|anniversary|baby shower|save the date)\b/i.test(t)&&!/photograph|videograph/i.test(t);
+ if(isE)out=out.concat(EVN);
+ if(!isD&&!isB&&!isE)out=GENN;
+ if(isE&&!isB)out=out.concat([NEED[0],NEED[5]]);
+ if(/video|translat|copywrit|voice|illustrat|animat|photograph|logo|design|podcast|course|article|blog/i.test(t))out.push(["Usage rights","(rights|licen[cs]e|copyright|ownership|own the|credit)","Who owns the final work, and where can it be used?"]);
+ if(!isB)out=out.concat([NEED[1]]);
+ return out;
+}
+var SAMPLE="Hi, we run a small bakery and need a modern website. It should look nice and be easy to use, similar to a few cafe sites we like. We want customers to order online, maybe with payments. Please make it fast and professional. We’d like it done soon, and we’ll probably add a blog later.";
+var SECS=[["orig","Original request","The client’s words, kept exactly as received."],
+["conf","Confirmed requirements","Statements that are specific enough to act on. Edit or delete anything wrong."],
+["unc","Unclear wording","Vague or hedged phrases that need a clear definition from the client."],
+["mis","Decisions still missing","Things the client hasn’t said yet, and why each one matters."],
+["del","Deliverables checklist","What will be handed over. One item per line."],
+["qs","Questions for the client","Only the few that matter most. Example sites come from a built-in 2026 reference list, not a live search."],["sum","Summary to send the client","One short message with everything to ask, ready to paste into an email or chat."]];
+function $(i){return document.getElementById(i)}
+function has(t,w){return new RegExp("(^|[^a-z])"+w.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+"($|[^a-z])","i").test(t)}
+var SAMPLES=[SAMPLE,"Hey, our gym needs an app. Members should be able to book classes and see their workout plan. We want it to look energetic and feel premium. Maybe also a way to pay fees online? Need it before the new year.","I’m a wedding photographer and I want a portfolio website that feels elegant and simple. I want people to see my best work fast and contact me easily. Something like a few photographers I follow on Instagram.","I need data for the football world cup. Give me all the data you can find. Maybe also some charts, whatever looks good.","We’re organising a college tech fest on 15 March for about 500 students. Need a poster, a registration page and some social media posts. Budget is around ₹20,000. Make it look cool.","My sister sells handmade clothes and needs an online store. It should be clean and trendy, with payments and shipping. She has around 40 products. Please make it easy for customers."];
+var tt=0;
+function toast(m){var e=$("toast");$("tmsg").textContent=m||"Copied to clipboard!";e.classList.remove("show");void e.offsetWidth;e.classList.add("show");clearTimeout(tt);tt=setTimeout(function(){e.classList.remove("show")},2200)}
+function copyText(txt){
+ function fb(){var a=document.createElement("textarea");a.value=txt;document.body.appendChild(a);a.select();try{document.execCommand("copy");toast("Copied!")}catch(e){toast("Copy failed — select the text manually")}document.body.removeChild(a)}
+ if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(txt).then(function(){toast("Copied!")},fb)}else{fb()}
+}
+var WHY={"Budget":"Without a number, the scope can’t be matched to what the client can pay.","Deadline":"A date decides how much can be built and in what order.","Platform":"Web, mobile or both changes the work a lot.","Target audience":"Who it’s for decides the look, the words and the features.","Success criteria":"Tells you what ‘done well’ means, for example more orders or sign-ups.","Content and assets":"Photos, text and logos are often what delays a project.","Existing work":"Rebuilding something is different from starting fresh.","Approvals":"One decision-maker and a set number of revisions prevents endless changes.","Hosting and tools":"Existing domains, tools or hosting can limit or shape the build.","Scope":"Which competition, years or teams decides how much data is needed.","Fields needed":"Naming the columns (goals, winners, players) avoids a pile of unusable data.","Output format":"CSV, Excel or charts need different work.","Source and licence":"Some data can’t be reused freely, so the source matters.","Purpose":"What it’s for decides how detailed and accurate it must be.","Goal":"Knowing the goal keeps the work focused on what matters.","Deliverable format":"A document, spreadsheet or slides are different jobs.","Audience":"Who reads or uses the result shapes how it’s written and presented.","Usage rights":"Ownership and reuse of the finished work should be agreed in writing.","Event date and time":"Guests need exact dates and times, and the design depends on how many events there are.","Venue and location":"The venue decides the map, directions and any local details to include.","Guests and RSVP":"Knowing how replies are collected and how many guests come shapes the whole page.","Language":"Each extra language needs its own text, layout check and proofreading.","Style and theme":"A shared picture of the look avoids endless redesigns."};
+var REFS=[["invitation|invite|e-?card|save the date",["Greenvelope (animated envelope invitation)","Paperless Post","Joy (free invitations and wedding site)","Minted"]],["bakery|bakeries|cafe|café|coffee|cake|bread|pastry|patisserie|cookie|dessert",["Sweet Mae’s Cookie Company (playful, big type)","King Arthur Baking Company","Levain Bakery","Flour Bakery + Cafe"]],["gym|fitness|workout|yoga|pilates|crossfit|trainer",["Prime Boxing USA (bold, energetic)","The School of Pilates (calm, elegant)","Fitlab (friendly)","Fenriz Gym (clean, simple)"]],["photograph|portfolio",["Jessica Chou","Liller Photo (wedding)","Levon Biss","Claire Byrne Photography (wedding)"]],["cloth|fashion|apparel|boutique|garment|handmade",["Festela (handmade, clean)","La Petite Alice (earthy, minimal)","Conscious Clothing"]]];
+var VIS=["modern","nice","clean","professional","premium","beautiful","attractive","eye-catching","sleek","minimal","cool","engaging","good","great","elegant","classy","stylish","pretty","fancy","luxurious","aesthetic","unique","creative","trendy"];
+function refsFor(text,w){for(var i=0;i<REFS.length;i++){if(new RegExp(REFS[i][0],"i").test(text)){var n=REFS[i][1],k=w.length%n.length;return [n[k],n[(k+1)%n.length]]}}return null}
+function styleQ(w,text){
+ var q="“"+w+"”";
+ if(VIS.indexOf(w)>-1){var r=refsFor(text,w);return r?"By "+q+", do you mean something like "+r[0]+" or "+r[1]+"? Tell me which is closest.":"What does "+q+" look like to you? One example site you like is enough."}
+ if(w==="fast"||w==="quick")return "By "+q+", do you mean fast to load or fast to deliver? A number helps (for example, under 3 seconds).";
+ if(w==="soon"||w==="asap")return "What date do you need this by?";
+ if(["easy","simple","user-friendly","intuitive","seamless"].indexOf(w)>-1)return "What is the one thing your customers must be able to do easily (for example, place an order)?";
+ if(w==="similar to"||w==="something like"){var r2=refsFor(text,w);return "Which examples do you like"+(r2?" (for instance "+r2[0]+")":"")+"? Send 2–3 links."}
+ return "Can you be specific about "+q+"? A number or example is perfect.";
+}
+function sumText(top,rest){
+ if(!top.length&&!rest.length)return "Hi! Thanks for the details — I have what I need to get started.";
+ var t="Hi! Thanks for sending this over. To start on the right foot, could you help with a few quick things?\n";
+ top.forEach(function(q,i){t+=(i+1)+". "+q+"\n"});
+ if(rest.length)t+="\nAlso, please confirm: "+rest.join(", ")+".\n";
+ return t+"\nThanks!";
+}
+var DROPV=["similar to","something like","a few","lots of","some","etc","soon","asap","better"];
+var SCOPEV=["the data","all data","everything"];
+var STRIP=VAGUE.filter(function(w){return DROPV.indexOf(w)<0&&SCOPEV.indexOf(w)<0});
+var KEY="web ?site|\\bsites?\\b|landing|\\bapps?\\b|online order|order online|\\bordering\\b|\\borders\\b|payments?|checkout|blog|logo|videos?|dashboard|login|sign ?up|reports?|\\bdata(set)?\\b|csv|excel|pdf|\\bpages?\\b|\\bseo\\b|shop|store|catalogue|newsletter|booking|e-?commerce|\\bapi\\b|database|menu|gallery|contact|\\bform\\b|brand|poster|design|business|company|startup|restaurant|bakery|cafe|school";
+function esc(w){return w.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")}
+function specifics(s,v,h){
+ if(!v.length&&!h.length)return [s];
+ var out=[];
+ s.split(/[,;]|\band\b|\bbut\b/i).forEach(function(c){
+  c=c.trim();if(!c)return;
+  var low=c.toLowerCase();
+  if(HEDGE.some(function(w){return low.indexOf(w)>-1}))return;
+  if(DROPV.some(function(w){return has(c,w)}))return;
+  var t=c;
+  STRIP.forEach(function(w){t=t.replace(new RegExp("\\b"+esc(w)+"\\b","ig"),"")});
+  t=t.replace(/\s+/g," ").replace(/^(hi|hello|hey|please|also|and)\b[ ,]*/i,"").trim();
+  t=t.replace(/[\s,.!?]+$/,"").replace(/\s+(a|an|the|be|to|very|really|quite)$/i,"").trim();
+  if(t.split(" ").length<3)return;
+  if(!(new RegExp(KEY,"i").test(t)||/\d/.test(t)||/.\s.*\b[A-Z][a-z]+/.test(t)))return;
+  out.push(t.charAt(0).toUpperCase()+t.slice(1));
+ });
+ return out;
+}
+var NONE=["Nothing specific enough to lock in yet — the questions below will fix that.","Hmm, nothing concrete here yet. Send the questions below to the client first.","No firm requirements found — this one needs a conversation before it’s a brief.","Still too fuzzy to confirm anything. The questions below are your next step.","I couldn’t find a single requirement I’d trust yet. Start with the questions below.","Nothing nailed down yet. Get answers to the questions below and come back."],noneCache={},noneLast=-1;
+function noneLine(t){
+ var k=t.replace(/\s+/g," ").trim().toLowerCase();
+ if(noneCache[k]===undefined){var h=0;for(var i=0;i<k.length;i++)h=(h*31+k.charCodeAt(i))>>>0;var ix=h%NONE.length;if(ix===noneLast)ix=(ix+1)%NONE.length;noneLast=ix;noneCache[k]=NONE[ix]}
+ return "("+noneCache[k]+")";
+}
+function scoreOf(c,u,m){function n(a){return a.filter(function(x){return x.charAt(0)!=="("}).length}var cn=n(c),un=n(u),mm=n(m);return Math.round(100*cn/Math.max(1,cn+un+mm))}
+function lvl(s){return s<25?["Pure fog 🌫️","#e04a35"]:s<50?["Getting clearer ⛅","#f2a900"]:s<75?["Mostly clear 🌤️","#3b82f6"]:["Crystal clear ☀️","#0fa39a"]}
+var XR=null;
+function xray(text){
+ if(!XR){var terms=VAGUE.concat(HEDGE).slice().sort(function(a,b){return b.length-a.length}).map(esc);XR=new RegExp("(^|[^A-Za-z])("+terms.join("|")+")(?![A-Za-z])","ig")}
+ var h=text.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+ return h.replace(XR,"$1<mark>$2</mark>");
+}
+function analyze(text){
+ var sents=text.split(/(?<=[.!?])\s+|\n+/).map(function(s){return s.trim()}).filter(function(s){return s.length>3});
+ var conf=[],unc=[],qs=[],mq=[],mn=[],seen={};
+ sents.forEach(function(s){
+  var v=VAGUE.filter(function(w){return has(s,w)}),h=HEDGE.filter(function(w){return s.toLowerCase().indexOf(w)>-1});
+  v.forEach(function(w){unc.push("“"+w+"” — in “"+s+"”");qs.push(styleQ(w,text))});
+  h.forEach(function(w){unc.push("“"+w+"” — uncertain wording in “"+s+"”");qs.push("You wrote “"+w+"” — is this required, optional, or out of scope?")});
+  conf=conf.concat(specifics(s,v,h));
+ });
+ var mis=[];
+ needsFor(text).forEach(function(n){if(!new RegExp(n[1],"i").test(text)){mis.push(n[0]+" — not mentioned. "+(WHY[n[0]]||""));mq.push(n[2]);mn.push(n[0])}});
+ var del=[];
+ DELIV.forEach(function(d){if(new RegExp(d[0],"i").test(text)){d.slice(1).forEach(function(x){if(!seen[x]){seen[x]=1;del.push("☐ "+x)}})}});
+ if(new RegExp(BUILD,"i").test(text)){del.push("☐ Written scope sign-off from the client");del.push("☐ Source files and handover notes")}if(!del.length)del.push("☐ Deliverables not clear yet — ask the client exactly what they expect to receive");
+ conf=conf.filter(function(x,i){return conf.indexOf(x)===i});if(!conf.length)conf.push(noneLine(text));var uq=qs.filter(function(q,i){return qs.indexOf(q)===i}),a=uq.slice(0,3),top=a.concat(mq.slice(0,5-a.length)),rest=mn.slice(5-a.length);
+ if(!unc.length)unc.push("(No vague wording detected. Read the request again to be sure.)");
+ if(!mis.length)mis.push("(All basic decisions are mentioned. Check the details.)");
+ return {orig:"“"+text.replace(/\s+/g," ").trim()+"”",conf:conf.join("\n"),unc:unc.join("\n"),mis:mis.join("\n"),del:del.join("\n"),qs:top.map(function(q,i){return (i+1)+". "+q}).join("\n"),sum:sumText(top,rest),score:scoreOf(conf,unc,mis),xray:xray(text)};
+}
+function fit(t){t.style.height="auto";t.style.height=(t.scrollHeight+4)+"px"}
+function refit(){SECS.forEach(function(s){var e=$("t_"+s[0]);if(e&&e.offsetParent!==null)fit(e)})}
+window.addEventListener("resize",refit);
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(refit);
+function render(r){
+ var h="";
+ SECS.forEach(function(s){h+='<div class="sec"><h2>'+s[1]+'</h2><p>'+s[2]+'</p><textarea id="t_'+s[0]+'" rows="3"></textarea></div>'});
+ $("secs").innerHTML=h;
+ SECS.forEach(function(s){var t=$("t_"+s[0]);t.value=r[s[0]];t.addEventListener("input",function(){fit(t)});fit(t);var bt=document.createElement("button");bt.className="cb";bt.innerHTML='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>';bt.title="Copy this box";bt.setAttribute("aria-label","Copy this box");bt.onclick=function(){copyText(t.value)};t.parentNode.appendChild(bt)});
+ $("out").style.display="block";$("st").textContent="";refit();
+ var sc=r.score,lv=lvl(sc),hasM=/<mark>/.test(r.xray);
+ $("meter").innerHTML='<div class="sec meter" style="--c:'+lv[1]+'"><div class="mt">Clarity score</div><div class="ms">'+sc+'% · '+lv[0]+'</div><div class="bar2"><i id="mfill" style="background:'+lv[1]+'"></i></div><div class="xl">'+(hasM?'Fuzzy words the client used are highlighted:':'No fuzzy words found in the request. Nice!')+'</div><div class="xr">'+r.xray+'</div><div class="xl">Tip: get answers to the questions below, paste the updated request and watch the score climb.</div></div>';
+ setTimeout(function(){var f=$("mfill");if(f)f.style.width=Math.max(4,sc)+"%"},60);
+ $("out").scrollIntoView({behavior:"smooth"});
+}
+function lines(id,fmt){return $("t_"+id).value.split("\n").map(function(l){return l.trim()}).filter(Boolean).map(fmt).join("\n")}
+function build(){
+ var b=function(l){return "- "+l},ck=function(l){return l.indexOf("☐")===0?l:"☐ "+l};
+ return "# Draft Project Brief\n\n## Original request\n> "+$("t_orig").value.trim()+"\n\n## Confirmed requirements\n"+lines("conf",b)+"\n\n## Unclear wording\n"+lines("unc",b)+"\n\n## Decisions still missing\n"+lines("mis",b)+"\n\n## Deliverables checklist\n"+lines("del",ck)+"\n\n## Questions for the client\n"+lines("qs",function(l){return l})+"\n\n## Summary to send the client\n"+$("t_sum").value.trim()+"\n";
+}
+$("go").onclick=function(){var t=$("inp").value.trim();if(t.length<10){$("inp").focus();return}render(analyze(t))};
+var SL=["Bakery website","Gym app","Wedding photographer","Football data","College tech fest","Handmade clothing store","UX redesign for a fintech app","YouTube video editor","Manual translation (Hindi, Tamil)","Sales data analysis","Mobile puzzle game","Clinic chatbot","Online maths course","Online wedding invitation","Restaurant menu and ordering","Salon Instagram manager","Startup logo and branding","SEO for a dental clinic","School website","NGO donation page","Coaching class app","Alumni meet registration","Shop inventory software","Grocery delivery app","Booking and WhatsApp reminders","Daily sales automation","Animated explainer video","Book cover design","Travel blog writer","Podcast editor","Customer survey analysis","IPL match data","Café market research","Laptop price tracking"];
+SAMPLES.push("We’re a fintech startup and need a UX designer to redesign our mobile app onboarding. It should feel trustworthy and modern, and reduce drop-offs. We have an existing app and Figma files. Need prototypes in 3 weeks. Budget is around $2,500.","I run a YouTube channel about cooking and need an editor for 2 videos a week, about 10 minutes each. The editing should be punchy and fun, with subtitles. Maybe thumbnails too. Starting next month.","We need our product manual translated from English to Hindi and Tamil. It’s about 60 pages. It must be accurate and easy to understand for technicians. Deadline is 10 January. Please include a glossary of technical terms.","Our online store has two years of sales data in Excel. We need someone to analyse it and tell us what’s working and what isn’t. Maybe a dashboard too. Something simple that our team can understand.","I’d like a simple mobile game for Android, something like a puzzle game with levels. It should look fun and colourful and run smoothly. Maybe ads or in-app purchases later. Budget not decided.","We want a chatbot for our clinic website that can answer common questions and book appointments. It should be easy for patients to use and work in English and Hindi. It needs to connect to our existing booking system.","I’m a teacher and want to turn my maths lessons into an online course for class 10 students. About 20 video lessons plus quizzes. It should be engaging and not boring. I need the first 5 lessons by the end of February.");
+SAMPLES.push("Hi! We are getting married on 14 February and want an online wedding invitation. It should look elegant and a bit traditional, with our photos and music. Guests should be able to say if they are coming. We need it in English and Hindi.");
+SAMPLES.push("We own a small restaurant and want a website with our menu and online ordering for delivery. It should look warm and welcoming. We deliver within 5 km. Maybe add table booking later. We want it ready before Diwali.","I need someone to manage Instagram for my hair salon. The posts should look stylish and bring in more bookings. Maybe 3 posts a week plus stories. Budget is ₹15,000 a month.","We’re launching an organic tea startup and need a logo and brand identity. It should feel fresh and premium. We also need packaging for 3 products. Launch is in April.","Our dental clinic website doesn’t show up on Google. We want more patients from our city. We need SEO and maybe Google Ads too. Results should be visible soon.","Our school needs a new website with admissions information, a fee structure page and a photo gallery. It should be easy for parents to use. We have 800 students. Admissions open in March.","We’re an NGO working with street children and need a donation page. It should be simple and emotional, with online payments and receipts. Maybe a newsletter too. We want it before our fundraiser on 5 March.","I run a coaching institute for class 12 and want an app where students can see the timetable, download notes and take weekly tests. It should be easy to use. We have around 300 students.","We’re organising an alumni meet for our college batch of 2010 on 8 January. We need a registration page, a few posters and a way to collect payments of ₹1,500 per person. Make it nostalgic and fun.","We have a hardware shop and need software to track stock, bills and suppliers. It should be simple enough for my staff. We use Windows computers. Maybe it should send low-stock alerts.","We want a mobile app for our grocery delivery service where customers can order and track their delivery. It should be fast and reliable. iOS and Android both. Budget is about $8,000.","We need our website’s booking form connected to Google Calendar and WhatsApp reminders. It should work smoothly. We have an existing WordPress site.","I need an automation for our daily sales CSV that produces a summary report automatically. It should be easy for non-technical staff. Maybe also email it every morning.","We need a 60-second animated explainer video for our app. It should be fun and easy to understand, with a voiceover in English. Our brand colours are blue and white. We need it within 2 weeks.","I’m self-publishing a thriller novel and need a book cover. It should look dark and professional, like the bestsellers in the genre. I need ebook and paperback versions. Deadline is 1 February.","We need a writer for our travel blog, 8 articles a month, around 1,000 words each. The writing should be engaging and good for SEO. Maybe some photos too.","I have a weekly podcast and need an editor to clean the audio, add intro music and publish episodes. Episodes are about 40 minutes. The sound should be clean and professional.","We ran a customer survey with 1,200 responses and need someone to analyse it. We want to know what customers like and dislike. Maybe charts for a presentation too.","I need IPL data for the last 5 seasons: match results and top run scorers, in Excel. It’s for a college project.","We’re planning to open a café in Pune and need a market research report. We want to know about competitors, prices and customer habits. It needs to be useful for investors.","I need laptop price data from three e-commerce sites collected every week and saved in a Google Sheet. It has to be accurate and cover around 500 models.");
+(function(){
+ var box=$("samples"),cur=null;
+ [["Everyday requests",0,6],["Freelance projects",6,13],["Events",13,14],["Business and marketing",14,18],["Schools and non-profits",18,22],["Software and automation",22,26],["Creative and content",26,30],["Data and research",30,34]].forEach(function(g){
+  var h=document.createElement("div");h.className="sl";h.textContent=g[0];box.appendChild(h);
+  var row=document.createElement("div");row.className="chips";box.appendChild(row);
+  for(var i=g[1];i<g[2];i++)(function(i){var b=document.createElement("button");b.className="chip";b.textContent=SL[i];b.onclick=function(){if(cur)cur.classList.remove("on");b.classList.add("on");cur=b;$("inp").value=SAMPLES[i];render(analyze(SAMPLES[i]))};row.appendChild(b)})(i);
+ });
+})();
+var TAGS=["Confused about what your client really wanted? Paste it here, I’ll sort it out.","“Make it pop” is not a requirement. Paste the request and let’s fix that.","Client said “you know what I mean”? Let’s find out what they actually mean.","Turn “just something simple” into an actual plan.","Paste the chaos. Get the questions you should’ve asked yesterday.","Vague request in, clear brief out. No crystal ball needed.","Decoding client-speak, one messy message at a time."];
+function setTag(){$("tag").textContent=TAGS[Math.floor(Math.random()*TAGS.length)]}
+setTag();
+(function(){
+ var b=$("clr"),f=b.querySelector(".fill"),l=b.querySelector(".lbl"),t0=0,raf=0,on=false,D=1000;
+ function reset(){on=false;cancelAnimationFrame(raf);f.style.transition="width .25s";f.style.width="0";l.textContent="Hold to clear"}
+ function step(){
+  if(!on)return;
+  var p=Math.min(1,(performance.now()-t0)/D);
+  f.style.width=(p*100)+"%";
+  l.textContent=p<1?"Clearing…":"Cleared";
+  if(p>=1){on=false;$("inp").value="";$("out").style.display="none";setTag();setTimeout(reset,600);$("inp").focus();return}
+  raf=requestAnimationFrame(step);
+ }
+ function start(){if(on)return;on=true;t0=performance.now();f.style.transition="none";step()}
+ b.addEventListener("pointerdown",function(e){e.preventDefault();start()});
+ ["pointerup","pointerleave","pointercancel"].forEach(function(n){b.addEventListener(n,function(){if(on)reset()})});
+ b.addEventListener("keydown",function(e){if((e.key===" "||e.key==="Enter")&&!e.repeat){e.preventDefault();start()}});
+ b.addEventListener("keyup",function(){if(on)reset()});
+ b.addEventListener("contextmenu",function(e){e.preventDefault()});
+})();
+$("cp").onclick=function(){
+ var txt=build();
+ function done(){toast()}
+ function fb(){var a=document.createElement("textarea");a.value=txt;document.body.appendChild(a);a.select();try{document.execCommand("copy");done()}catch(e){$("st").textContent="Copy failed — select and copy manually"}document.body.removeChild(a)}
+ if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(txt).then(done,fb)}else{fb()}
+};
+</script>
+</body>
+</html>
