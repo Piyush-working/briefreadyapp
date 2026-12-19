@@ -4,7 +4,8 @@
 
 Built by **Team Expedtioner** for **CodeWarriors India 2026 — Round 2 (The Build)**.
 
-- **Live App:** `[Add your public deployed link here]`
+- **Live App:** `briefreadyapp-gamma.vercel.app
+`
 - **Round 2 Project PDF:** `[Add your public PDF link here]`
 
 ---
