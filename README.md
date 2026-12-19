@@ -4,9 +4,9 @@
 
 Built by **Team Expedtioner** for **CodeWarriors India 2026 — Round 2 (The Build)**.
 
-- **Live App:** `briefreadyapp-gamma.vercel.app
-`
-- **Round 2 Project PDF:** `[Add your public PDF link here]`
+- **Live App:** [https://briefreadyapp-gamma.vercel.app](https://briefreadyapp-gamma.vercel.app)
+- **Source Code:** [https://github.com/Piyush-working/briefreadyapp](https://github.com/Piyush-working/briefreadyapp)
+- **Round 2 PDF:** [View Round 2 Submission PDF](YOUR_GOOGLE_DRIVE_LINK)
 
 ---
 
